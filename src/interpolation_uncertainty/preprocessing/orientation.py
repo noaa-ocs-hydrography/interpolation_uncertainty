@@ -13,22 +13,37 @@ def compute_local_orientation(binary_image,
                               plot_orientation=False,
                               cmap='terrain',
                               figsize=(16, 8)):
-    """ Computes local orientation, via PCA, for each point in a 2D dataset
-    using a chaining method to determin the nearest neighbors
-    For each point, it builds a chain of nearby points and computes
-    the angle of the first principal component of the chain.
-    This method captures local linear structures in the data.
+    """Compute local orientation via PCA for each point in a binary image.
 
-    Args:
-        binary_image (np.ndarray): A binary image where True values represent points of interest.
-        line_length (int): The number of points to include in each chain.
-        num_neighbors (int): The number of nearest neighbors to consider when building the chain.
-        plot_orientation (bool): Whether to plot the local orientations as arrows.
-        cmap (str): The colormap to use for plotting orientations.
-        figsize (tuple): The size of the plot if plot_orientation is True.
+    Uses a chaining method to build a local neighbourhood for each point:
+    starting from each point, greedily extends a chain of nearby unvisited
+    neighbours and fits PCA to determine the dominant local direction.
 
-    Returns:
-        point_orientations (np.ndarray): A 2D array of local orientations (in degrees) for each point.
+    Parameters
+    ----------
+    binary_image : np.ndarray
+        Binary image where ``True`` values represent points of interest.
+    line_length : int, optional
+        Number of points to include in each local chain. Default is 20.
+    num_neighbors : int, optional
+        Number of nearest neighbours to query when extending the chain.
+        Higher values reduce the chance of getting stuck. Default is 50.
+    plot_orientation : bool, optional
+        If ``True``, scatter-plots each point coloured by its local
+        orientation angle. Default is ``False``.
+    cmap : str, optional
+        Matplotlib colourmap used when ``plot_orientation=True``.
+        Default is ``'terrain'``.
+    figsize : tuple, optional
+        Figure size ``(width, height)`` in inches when plotting.
+        Default is ``(16, 8)``.
+
+    Returns
+    -------
+    point_orientations : np.ndarray
+        2-D float array of the same shape as ``binary_image``.  Each
+        foreground pixel carries its local orientation in degrees (wrapped
+        to ``[0, 180)``); background pixels are ``NaN``.
     """
 
     X_linear = np.argwhere(binary_image)  # Extract coordinates of True values
@@ -120,11 +135,15 @@ def compute_dominant_angle_radon_transform(image: np.ndarray,
 
     Returns
     -------
-    theta_info : dictionary of (peak, widths_in_degrees, profile_variance)
-        Profile variance values for all tested angles, where:
-        - ``peaks`` is the array of peak angles
-        - ``widths_in_degrees`` is the array of corresponding peak widths in degrees
-        - ``profile_variance`` is the corresponding array of variance values.
+    theta_info : dict
+        Dictionary with keys:
+
+        - ``'peaks'`` : np.ndarray of float — dominant angle(s) in degrees,
+          sorted by descending prominence.
+        - ``'widths_in_degrees'`` : np.ndarray of float — FWHM of each peak
+          in degrees.
+        - ``'profile_variance'`` : np.ndarray of float — variance profile
+          over all tested angles (rolled so index 0 corresponds to 0°).
     """
     if test_angles is None:
         theta = np.linspace(0., 180., 180, endpoint=False)

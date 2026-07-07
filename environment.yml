@@ -6,11 +6,11 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - python=3.12
+  - python<3.13
   - gdal<3.11
   - libgdal
   - libgdal-hdf5
-  - jupyterlab
+  - notebook
   - matplotlib
   - numpy
   - pillow
